@@ -1,0 +1,437 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* base display for custom controls lives in the components layer so Tailwind's
+   responsive utilities (hidden, md:inline-flex …) can still override it */
+@layer components {
+  .og-btn,
+  .og-primary,
+  .og-chip {
+    display: inline-flex;
+  }
+  .og-ico {
+    display: grid;
+  }
+}
+
+@property --ang {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ---------- base palette (dark) ---------- */
+:root,
+html.dark {
+  --bg: #07040f;
+  --bg2: #0e0720;
+  --panel: rgba(17, 10, 34, 0.78);
+  --card: rgba(20, 11, 40, 0.82);
+  --card2: rgba(34, 18, 66, 0.55);
+  --border: rgba(196, 167, 255, 0.13);
+  --border-strong: rgba(196, 167, 255, 0.3);
+  --text: #f5f0ff;
+  --muted: #a99cc8;
+  --faint: #6f6390;
+  --hover: rgba(196, 167, 255, 0.08);
+  --shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  --grid: rgba(167, 139, 250, 0.07);
+  --a1: #a855f7;
+  --a2: #ec4899;
+  --a3: #22d3ee;
+  --a4: #6366f1;
+  color-scheme: dark;
+}
+
+html.light {
+  --bg: #f7f4ff;
+  --bg2: #eee8ff;
+  --panel: rgba(255, 255, 255, 0.82);
+  --card: rgba(255, 255, 255, 0.92);
+  --card2: rgba(246, 240, 255, 0.92);
+  --border: rgba(109, 40, 217, 0.12);
+  --border-strong: rgba(109, 40, 217, 0.28);
+  --text: #1b1132;
+  --muted: #5d5280;
+  --faint: #9a90b8;
+  --hover: rgba(109, 40, 217, 0.07);
+  --shadow: 0 22px 50px -26px rgba(76, 29, 149, 0.4);
+  --grid: rgba(109, 40, 217, 0.06);
+  color-scheme: light;
+}
+
+/* ---------- 7 UI themes ---------- */
+html[data-ui="aurora"] { --a1: #14b8a6; --a2: #8b5cf6; --a3: #38bdf8; --a4: #34d399; }
+html[data-ui="sakura"] { --a1: #f472b6; --a2: #c084fc; --a3: #fda4af; --a4: #e879f9; }
+html[data-ui="ocean"] { --a1: #3b82f6; --a2: #6366f1; --a3: #06b6d4; --a4: #0ea5e9; }
+html[data-ui="holo"] { --a1: #a78bfa; --a2: #f9a8d4; --a3: #67e8f9; --a4: #a5b4fc; }
+html[data-ui="neon"] { --a1: #e021ff; --a2: #00e5ff; --a3: #7c3aed; --a4: #ff2bd6; --grid: rgba(0, 229, 255, 0.09); }
+html[data-ui="velvet"] { --a1: #7e22ce; --a2: #be185d; --a3: #818cf8; --a4: #c026d3; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+::selection { background: color-mix(in oklab, var(--a1) 45%, transparent); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--a1) 30%, transparent); border-radius: 99px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- backdrop ---------- */
+.og-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(55% 45% at 50% 112%, color-mix(in oklab, var(--a1) 38%, transparent), transparent 70%),
+    radial-gradient(38% 32% at 88% -6%, color-mix(in oklab, var(--a3) 20%, transparent), transparent 70%),
+    radial-gradient(34% 30% at 6% 8%, color-mix(in oklab, var(--a2) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--bg2), var(--bg));
+  transition: background 0.6s ease;
+}
+.og-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%);
+}
+
+/* ---------- surfaces ---------- */
+.og-panel {
+  background: var(--panel);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border);
+}
+.og-glass {
+  background: linear-gradient(180deg, var(--card2), var(--card));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* AI message card — Velocity-style glowing card, purple palette, animated */
+.og-card {
+  position: relative;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--card2), var(--card));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  isolation: isolate;
+  overflow: hidden;
+}
+.og-card::before {
+  content: "";
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  bottom: -70%;
+  height: 120%;
+  z-index: -1;
+  background:
+    radial-gradient(45% 55% at 30% 100%, color-mix(in oklab, var(--a1) 45%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 75% 100%, color-mix(in oklab, var(--a3) 30%, transparent), transparent 70%),
+    radial-gradient(35% 45% at 50% 100%, color-mix(in oklab, var(--a2) 30%, transparent), transparent 70%);
+  background-size: 160% 100%;
+  opacity: 0.5;
+  animation: og-aurora 9s ease-in-out infinite alternate;
+}
+.og-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--ang), transparent 0 55%, var(--a1), var(--a2), var(--a3), transparent 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: og-spin 7s linear infinite;
+  opacity: 0.75;
+  pointer-events: none;
+}
+html.light .og-card::before { opacity: 0.28; }
+
+/* user message card */
+.og-user {
+  position: relative;
+  color: #fff;
+  border-radius: 22px 22px 6px 22px;
+  background: linear-gradient(125deg, var(--a4), var(--a1), var(--a2), var(--a1), var(--a4));
+  background-size: 320% 320%;
+  animation: og-shift 10s ease infinite;
+  box-shadow: 0 14px 40px -14px color-mix(in oklab, var(--a1) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+.og-user::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 80% at 85% 0%, rgba(255, 255, 255, 0.22), transparent 60%);
+  pointer-events: none;
+}
+.og-user .og-md a { color: #fff; text-decoration: underline; }
+.og-user .og-md code { background: rgba(0, 0, 0, 0.25); color: #fff; }
+
+html[data-bubble="glass"] .og-card::after,
+html[data-bubble="minimal"] .og-card::after,
+html[data-bubble="minimal"] .og-card::before { display: none; }
+html[data-bubble="glass"] .og-card { backdrop-filter: blur(20px); background: color-mix(in oklab, var(--card) 70%, transparent); }
+html[data-bubble="minimal"] .og-user { animation: none; background: var(--a1); }
+
+/* buttons & inputs */
+.og-btn {
+
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 12px;
+  color: var(--muted);
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+.og-btn:hover { background: var(--hover); color: var(--text); }
+.og-btn:active { transform: scale(0.94); }
+.og-primary {
+
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 999px;
+  background: linear-gradient(120deg, var(--a4), var(--a1), var(--a2));
+  background-size: 200% 200%;
+  animation: og-shift 6s ease infinite;
+  box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--a1) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+}
+.og-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.og-primary:active { transform: scale(0.97); }
+.og-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.og-chip {
+
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.og-chip:hover { border-color: var(--border-strong); color: var(--text); }
+.og-chip[data-active="true"] {
+  color: var(--text);
+  border-color: color-mix(in oklab, var(--a1) 60%, transparent);
+  background: color-mix(in oklab, var(--a1) 18%, transparent);
+  box-shadow: 0 0 18px -6px var(--a1);
+}
+.og-input {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.og-input:focus { border-color: color-mix(in oklab, var(--a1) 60%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--a1) 15%, transparent); }
+.og-input::placeholder { color: var(--faint); }
+
+.og-text-grad {
+  background: linear-gradient(100deg, var(--a3), var(--a1), var(--a2), var(--a3));
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: og-shimmer 5s linear infinite;
+}
+.og-ring {
+  background: conic-gradient(from var(--ang), var(--a1), var(--a2), var(--a3), var(--a4), var(--a1));
+  animation: og-spin 4s linear infinite;
+}
+
+.og-toggle { position: relative; width: 44px; height: 26px; border-radius: 99px; background: var(--border-strong); transition: background 0.3s; flex-shrink: 0; }
+.og-toggle[data-on="true"] { background: linear-gradient(120deg, var(--a1), var(--a2)); box-shadow: 0 0 16px -4px var(--a1); }
+.og-toggle span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 99px; background: #fff; transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.og-toggle[data-on="true"] span { transform: translateX(18px); }
+
+/* ---------- messages ---------- */
+html[data-font="sm"] .og-msg { font-size: 13.5px; }
+html[data-font="md"] .og-msg { font-size: 15px; }
+html[data-font="lg"] .og-msg { font-size: 17px; }
+
+.og-anim-in { animation: og-msg-in 0.55s cubic-bezier(0.2, 0.85, 0.2, 1) both; }
+.og-anim-user { animation: og-user-in 0.5s cubic-bezier(0.25, 1.35, 0.4, 1) both; transform-origin: 100% 100%; }
+.og-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--a3), var(--a1));
+  box-shadow: 0 0 12px var(--a1);
+  animation: og-caret 0.9s ease-in-out infinite;
+}
+.og-dots span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--a3), var(--a1));
+  box-shadow: 0 0 10px var(--a1);
+  animation: og-bounce 1.1s ease-in-out infinite;
+}
+.og-dots span:nth-child(2) { animation-delay: 0.15s; background: linear-gradient(180deg, var(--a1), var(--a2)); }
+.og-dots span:nth-child(3) { animation-delay: 0.3s; background: linear-gradient(180deg, var(--a2), var(--a4)); }
+.og-wave { display: inline-flex; gap: 2px; align-items: center; height: 14px; }
+.og-wave i { width: 3px; border-radius: 3px; background: var(--a1); animation: og-wave 1s ease-in-out infinite; }
+.og-wave i:nth-child(2) { animation-delay: 0.1s; background: var(--a2); }
+.og-wave i:nth-child(3) { animation-delay: 0.2s; background: var(--a3); }
+.og-wave i:nth-child(4) { animation-delay: 0.3s; background: var(--a1); }
+
+.og-md { line-height: 1.65; overflow-wrap: anywhere; }
+.og-md > *:first-child { margin-top: 0; }
+.og-md > *:last-child { margin-bottom: 0; }
+.og-md p { margin: 0.45em 0; }
+.og-md ul, .og-md ol { margin: 0.5em 0; padding-left: 1.3em; }
+.og-md ul { list-style: disc; }
+.og-md ol { list-style: decimal; }
+.og-md li { margin: 0.2em 0; }
+.og-md h1, .og-md h2, .og-md h3 { font-weight: 700; margin: 0.8em 0 0.35em; line-height: 1.3; }
+.og-md h1 { font-size: 1.3em; }
+.og-md h2 { font-size: 1.18em; }
+.og-md h3 { font-size: 1.06em; }
+.og-md a { color: var(--a3); text-decoration: underline; text-underline-offset: 3px; }
+.og-md strong { color: var(--text); }
+.og-user .og-md strong { color: #fff; }
+.og-md blockquote { border-left: 3px solid var(--a1); padding-left: 0.8em; color: var(--muted); margin: 0.6em 0; }
+.og-md code { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 0.88em; background: color-mix(in oklab, var(--a1) 14%, transparent); padding: 0.12em 0.4em; border-radius: 6px; }
+.og-md table { width: 100%; border-collapse: collapse; margin: 0.6em 0; font-size: 0.92em; display: block; overflow-x: auto; }
+.og-md th, .og-md td { border: 1px solid var(--border); padding: 0.4em 0.6em; text-align: left; }
+.og-md th { background: var(--hover); }
+.og-md hr { border: none; border-top: 1px solid var(--border); margin: 1em 0; }
+.og-mention { color: var(--a3); font-weight: 600; }
+.og-user .og-mention { color: #fff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.5); }
+
+/* ---------- splash ---------- */
+.og-float { animation: og-float 4.5s ease-in-out infinite; }
+.og-blink { animation: og-blink 5s infinite; transform-origin: center; transform-box: fill-box; }
+.og-glow-pulse { animation: og-glow 3s ease-in-out infinite; }
+.og-letter { display: inline-block; animation: og-letter 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+
+/* ---------- keyframes ---------- */
+@keyframes og-spin { to { --ang: 360deg; } }
+@keyframes og-shift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes og-aurora { 0% { background-position: 0% 0%; transform: translateX(-4%); } 100% { background-position: 100% 0%; transform: translateX(4%); } }
+@keyframes og-shimmer { to { background-position: -250% 0; } }
+@keyframes og-msg-in { from { opacity: 0; transform: translateY(16px) scale(0.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes og-user-in { 0% { opacity: 0; transform: translate(28px, 22px) scale(0.85); } 100% { opacity: 1; transform: none; } }
+@keyframes og-caret { 0%, 100% { opacity: 1; transform: scaleY(1); } 50% { opacity: 0.25; transform: scaleY(0.7); } }
+@keyframes og-bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-6px); opacity: 1; } }
+@keyframes og-wave { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+@keyframes og-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes og-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes og-glow { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes og-letter { from { opacity: 0; transform: translateY(18px) rotateX(70deg); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes og-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+  animation-duration: 0.001s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001s !important;
+}
+
+/* ======== more UI themes (17 total) ======== */
+html[data-ui="matrix"] { --a1: #22c55e; --a2: #16a34a; --a3: #a3e635; --a4: #4ade80; --grid: rgba(34, 197, 94, 0.09); }
+html[data-ui="space"] { --a1: #6366f1; --a2: #8b5cf6; --a3: #38bdf8; --a4: #a78bfa; }
+html[data-ui="deepblue"] { --a1: #2563eb; --a2: #1d4ed8; --a3: #22d3ee; --a4: #3b82f6; }
+html[data-ui="cleanlight"] { --a1: #6366f1; --a2: #a855f7; --a3: #06b6d4; --a4: #8b5cf6; }
+html[data-ui="crimson"] { --a1: #e11d48; --a2: #be185d; --a3: #f472b6; --a4: #fb7185; }
+html[data-ui="emerald"] { --a1: #10b981; --a2: #14b8a6; --a3: #a3e635; --a4: #34d399; }
+html[data-ui="arctic"] { --a1: #38bdf8; --a2: #818cf8; --a3: #a5f3fc; --a4: #7dd3fc; }
+html[data-ui="galaxy"] { --a1: #7c3aed; --a2: #db2777; --a3: #2563eb; --a4: #c026d3; }
+html[data-ui="mono"] { --a1: #a3a3a3; --a2: #737373; --a3: #e5e5e5; --a4: #d4d4d4; }
+html[data-ui="candy"] { --a1: #f472b6; --a2: #a78bfa; --a3: #34d399; --a4: #60a5fa; }
+html.dark[data-ui="space"] { --bg: #03020a; --bg2: #070618; }
+html.dark[data-ui="matrix"] { --bg: #020805; --bg2: #04120a; --text: #e8ffe8; --muted: #8fbf98; }
+html.dark[data-ui="deepblue"] { --bg: #020617; --bg2: #061032; }
+
+/* ======== message font size ======== */
+.og-msg { font-size: var(--msg-font, 15px); }
+
+/* ======== chat card styles ======== */
+html[data-bubble="solid"] .og-card { background: var(--card); backdrop-filter: none; }
+html[data-bubble="solid"] .og-card::before, html[data-bubble="solid"] .og-card::after { display: none; }
+html[data-bubble="outline"] .og-card { background: transparent; border: 1.5px solid color-mix(in oklab, var(--a1) 55%, transparent); box-shadow: none; backdrop-filter: none; }
+html[data-bubble="outline"] .og-card::before, html[data-bubble="outline"] .og-card::after { display: none; }
+html[data-bubble="outline"] .og-user { background: transparent; color: var(--text); border: 1.5px solid var(--a2); animation: none; box-shadow: none; }
+html[data-bubble="outline"] .og-user .og-md a, html[data-bubble="outline"] .og-user .og-mention { color: var(--a2); }
+html[data-bubble="neu"] .og-card { background: var(--bg2); border-color: transparent; box-shadow: 8px 8px 18px rgba(0, 0, 0, 0.45), -6px -6px 16px rgba(255, 255, 255, 0.04); }
+html.light[data-bubble="neu"] .og-card { box-shadow: 8px 8px 18px rgba(76, 29, 149, 0.15), -8px -8px 18px rgba(255, 255, 255, 0.95); }
+html[data-bubble="neu"] .og-card::before, html[data-bubble="neu"] .og-card::after { display: none; }
+
+/* ======== typing panel styles ======== */
+html[data-composer="sharp"] .og-composer { border-radius: 8px !important; }
+html[data-composer="sharp"] .og-composer .og-primary { border-radius: 6px !important; }
+html[data-composer="neon"] .og-composer { position: relative; border-radius: 26px; transform: translateY(-4px); box-shadow: 0 0 0 1px color-mix(in oklab, var(--a1) 50%, transparent), 0 0 32px -6px var(--a1), var(--shadow); }
+html[data-composer="neon"] .og-composer::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--ang), var(--a1), var(--a2), var(--a3), var(--a1));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: og-spin 4s linear infinite;
+}
+
+/* ======== animation toggles ======== */
+html[data-slide="off"] .og-anim-in, html[data-slide="off"] .og-anim-user { animation: none !important; }
+html[data-glow="off"] .og-card::after, html[data-glow="off"] .og-card::before { display: none; }
+html[data-glow="off"] .og-primary, html[data-glow="off"] .og-user { box-shadow: none; }
+
+/* ======== privacy: blur media until hover / tap ======== */
+html[data-blur="on"] .og-media { filter: blur(22px) saturate(0.6); transition: filter 0.35s ease; }
+html[data-blur="on"] .og-media:hover, html[data-blur="on"] .og-media[data-reveal="true"] { filter: none; }
+
+/* ======== perfectly centred icon tiles ======== */
+.og-ico { place-items: center; line-height: 0; flex-shrink: 0; }
+.og-ico > svg { display: block; margin: auto; }
+
+/* ======== gestures & selection ======== */
+.og-swipe { transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1); touch-action: pan-y; }
+.og-selected .og-card, .og-selected .og-user { outline: 2px solid var(--a3); outline-offset: 3px; }
+.og-header-hidden { transform: translateY(-100%); }
+
+/* avatars in long lists don't animate (keeps settings & pickers light) */
+.og-still .og-blink { animation: none; }
+
+/* ======== lightweight surfaces (settings, friends, pickers) ======== */
+.og-solid { background: var(--bg2) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.og-lite .og-card::before, .og-lite .og-card::after { display: none !important; }
+.og-lite .og-card { box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* static 3D game tiles (no animation) */
+.og-cube3 { transform-style: preserve-3d; transform: rotateX(-22deg) rotateY(-36deg); }
+/* older messages stop animating — long chats stay smooth on phones */
+.og-msg:not(:nth-last-child(-n + 4)) .og-card::before,
+.og-msg:not(:nth-last-child(-n + 4)) .og-card::after,
+.og-msg:not(:nth-last-child(-n + 4)) .og-user { animation: none; }
+/* pause background animations while a full-screen panel is open */
+html[data-overlay="on"] .og-card::before,
+html[data-overlay="on"] .og-card::after,
+html[data-overlay="on"] .og-user,
+html[data-overlay="on"] .og-ring,
+html[data-overlay="on"] .og-float,
+html[data-overlay="on"] .og-glow-pulse,
+html[data-overlay="on"] .og-blink { animation-play-state: paused !important; }
